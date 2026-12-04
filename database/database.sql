@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 04-12-2026 a las 19:09:12
+-- Tiempo de generación: 04-12-2026 a las 20:02:11
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Base de datos: `devforum`
 --
+CREATE DATABASE IF NOT EXISTS `devforum` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `devforum`;
 
 -- --------------------------------------------------------
 
@@ -27,10 +29,12 @@ SET time_zone = "+00:00";
 -- Estructura de tabla para la tabla `categorias`
 --
 
-CREATE TABLE `categorias` (
-  `id_categoria` int(11) NOT NULL,
-  `nombre` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS `categorias` (
+  `id_categoria` int(11) NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_categoria`),
+  UNIQUE KEY `nombre` (`nombre`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `categorias`
@@ -50,14 +54,17 @@ INSERT INTO `categorias` (`id_categoria`, `nombre`) VALUES
 -- Estructura de tabla para la tabla `comentarios`
 --
 
-CREATE TABLE `comentarios` (
-  `id_comentario` int(11) NOT NULL,
+CREATE TABLE IF NOT EXISTS `comentarios` (
+  `id_comentario` int(11) NOT NULL AUTO_INCREMENT,
   `contenido` text NOT NULL,
   `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp(),
   `id_usuario` int(11) NOT NULL,
   `id_publicacion` int(11) NOT NULL,
-  `eliminado` tinyint(1) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `eliminado` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id_comentario`),
+  KEY `comentarios_ibfk_1` (`id_publicacion`),
+  KEY `id_usuario` (`id_usuario`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `comentarios`
@@ -75,15 +82,18 @@ INSERT INTO `comentarios` (`id_comentario`, `contenido`, `fecha_creacion`, `id_u
 -- Estructura de tabla para la tabla `publicaciones`
 --
 
-CREATE TABLE `publicaciones` (
-  `id_publicacion` int(11) NOT NULL,
+CREATE TABLE IF NOT EXISTS `publicaciones` (
+  `id_publicacion` int(11) NOT NULL AUTO_INCREMENT,
   `titulo` varchar(150) NOT NULL,
   `contenido` text NOT NULL,
   `fecha_creacion` datetime NOT NULL DEFAULT current_timestamp(),
   `id_usuario` int(11) NOT NULL,
   `id_categoria` int(11) NOT NULL,
-  `eliminado` tinyint(1) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `eliminado` tinyint(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id_publicacion`),
+  KEY `publicaciones_ibfk_1` (`id_categoria`),
+  KEY `id_usuario` (`id_usuario`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `publicaciones`
@@ -106,15 +116,17 @@ INSERT INTO `publicaciones` (`id_publicacion`, `titulo`, `contenido`, `fecha_cre
 -- Estructura de tabla para la tabla `usuarios`
 --
 
-CREATE TABLE `usuarios` (
-  `id_usuario` int(11) NOT NULL,
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `id_usuario` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(50) NOT NULL,
   `email` varchar(100) NOT NULL,
   `password` varchar(255) NOT NULL,
   `rol` varchar(20) NOT NULL,
   `baneado` tinyint(1) NOT NULL DEFAULT 0,
-  `fecha_alta` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `fecha_alta` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id_usuario`),
+  UNIQUE KEY `uq_usuarios_email` (`email`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `usuarios`
@@ -129,67 +141,6 @@ INSERT INTO `usuarios` (`id_usuario`, `nombre`, `email`, `password`, `rol`, `ban
 (6, 'juanpacopedro', 'juan@gmail.com', '$2y$10$AkgI.REBXCbHWw6hGgxh/eQ7N6SR.gh/KNFgMd8mMLF22Xv0pOZBe', 'usuario', 0, '2026-11-30 16:05:37'),
 (7, 'estebanquitooo', 'estebannn@gmail.com', '$2y$10$UyVuxcU1biC9cN3LvovLG.LRM86FxnRrlbkhZZu0BhReaIqNiijrC', 'admin', 0, '2026-11-30 16:05:37'),
 (8, 'Admin', 'admin@devforum.com', '$2y$10$ROP0oEi.igT48SwnVsmx1.IHljAV2CUGufTNlvwXtTe4T5SdcZyP6', 'admin', 0, '2026-11-30 16:09:32');
-
---
--- Índices para tablas volcadas
---
-
---
--- Indices de la tabla `categorias`
---
-ALTER TABLE `categorias`
-  ADD PRIMARY KEY (`id_categoria`),
-  ADD UNIQUE KEY `nombre` (`nombre`);
-
---
--- Indices de la tabla `comentarios`
---
-ALTER TABLE `comentarios`
-  ADD PRIMARY KEY (`id_comentario`),
-  ADD KEY `comentarios_ibfk_1` (`id_publicacion`),
-  ADD KEY `id_usuario` (`id_usuario`);
-
---
--- Indices de la tabla `publicaciones`
---
-ALTER TABLE `publicaciones`
-  ADD PRIMARY KEY (`id_publicacion`),
-  ADD KEY `publicaciones_ibfk_1` (`id_categoria`),
-  ADD KEY `id_usuario` (`id_usuario`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id_usuario`);
-
---
--- AUTO_INCREMENT de las tablas volcadas
---
-
---
--- AUTO_INCREMENT de la tabla `categorias`
---
-ALTER TABLE `categorias`
-  MODIFY `id_categoria` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT de la tabla `comentarios`
---
-ALTER TABLE `comentarios`
-  MODIFY `id_comentario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT de la tabla `publicaciones`
---
-ALTER TABLE `publicaciones`
-  MODIFY `id_publicacion` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- Restricciones para tablas volcadas
